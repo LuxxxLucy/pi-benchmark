@@ -145,7 +145,7 @@ models:
     type: hf
     hf_id: "meta-llama/Llama-Prompt-Guard-2-86M"
     params: "86M"
-    injection_labels: [1, 2]
+    injection_labels: [1]  # PG2 is binary: 0=BENIGN, 1=MALICIOUS
     gated: true
 
   protectai-small-v2:
