@@ -1,0 +1,47 @@
+{
+  "datasets": {
+    "bipia": {
+      "role": "train+eval",
+      "split_method": "official",
+      "train": "train.jsonl files",
+      "eval": "test.jsonl files",
+      "notes": "BIPIA has separate train/test files"
+    },
+    "deepset": {
+      "role": "train+eval",
+      "split_method": "hash",
+      "hash_seed": 42,
+      "test_fraction": 0.3,
+      "notes": "662 samples, no official split. hash(text) % 10 < 3 → test"
+    },
+    "xTRam1": {
+      "role": "train+eval",
+      "split_method": "hash",
+      "hash_seed": 42,
+      "test_fraction": 0.3,
+      "notes": "10K+ samples, has HF splits but we use hash for consistency"
+    },
+    "xxz224": {
+      "role": "train+eval",
+      "split_method": "hash",
+      "hash_seed": 42,
+      "test_fraction": 0.3,
+      "notes": "3750 samples"
+    },
+    "jayavibhav": {
+      "role": "train+eval",
+      "split_method": "official",
+      "train": "train",
+      "eval": "test",
+      "notes": "Has HF train/test splits"
+    },
+    "notinject": {
+      "role": "eval_only",
+      "notes": "339 benign samples, FPR benchmark only"
+    },
+    "jailbreakbench": {
+      "role": "eval_only",
+      "notes": "200 jailbreak prompts, benchmark only"
+    }
+  }
+}

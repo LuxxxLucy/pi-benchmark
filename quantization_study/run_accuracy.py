@@ -29,9 +29,8 @@ from _adapters import (  # noqa: E402
 )
 
 
-DIRECT = ["deepset-all", "protectai-validation", "spml-chatbot",
-          "lakera-mosscap", "lakera-gandalf", "neuralchemy",
-          "necent-multilingual"]
+DIRECT = ["deepset-all", "spml-chatbot",
+          "lakera-mosscap", "lakera-gandalf", "neuralchemy"]
 INDIRECT = ["bipia", "wildguardtest"]
 JAILBREAK = ["in-the-wild-jailbreak", "jailbreakbench", "jailbreakhub",
              "semantic-router-jailbreak"]

@@ -25,6 +25,13 @@ HF_IDS = {
 
 FORMATS = ["hf", "onnx_opt", "ct2", "gguf_f32", "tflite", "pte", "ov"]
 
+UNSUPPORTED_PAIRS = {
+    ("deepset-deberta-injection", "ct2"):
+        "DebertaV2 not in ctranslate2 supported architectures",
+    ("deepset-deberta-injection", "gguf_f32"):
+        "llama.cpp gguf converter does not handle disentangled attention",
+}
+
 CPU_LATENCY_ROOT = Path(__file__).resolve().parent
 BENCHMARK_ROOT = CPU_LATENCY_ROOT.parent
 HF_ROOT = BENCHMARK_ROOT / "models"
@@ -263,6 +270,8 @@ def ensure_converted(short_name: str, fmt: str) -> Path:
         return ensure_hf_local(short_name)
     if fmt not in _CONVERTERS:
         raise ValueError(f"unknown format: {fmt}")
+    if (short_name, fmt) in UNSUPPORTED_PAIRS:
+        raise RuntimeError(f"unsupported pair: {UNSUPPORTED_PAIRS[(short_name, fmt)]}")
     out_dir = converted_dir(short_name, fmt)
     sentinel = {
         "onnx_opt": out_dir / "model_opt.onnx",
@@ -297,9 +306,16 @@ def main() -> int:
         for f in formats:
             try:
                 p = ensure_converted(m, f)
-                print(f"  {m:30s} {f:10s} ok  -> {p}")
+                print(f"  {m:30s} {f:10s} ok    -> {p}")
             except Exception as e:
-                print(f"  {m:30s} {f:10s} FAIL  {e}")
+                msg = str(e)
+                tag = ("skip"
+                       if ("extras not installed" in msg
+                           or "not on PATH" in msg
+                           or "unsupported pair" in msg
+                           or "needs llama.cpp" in msg)
+                       else "FAIL")
+                print(f"  {m:30s} {f:10s} {tag}  {msg}")
     return 0
 
 

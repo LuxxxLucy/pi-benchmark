@@ -64,13 +64,20 @@ class _PyTorchInt8Dynamic(_PyTorchBase):
 
 class _PyTorchBf16(_PyTorchBase):
     def _autocast(self):
-        return torch.cpu.amp.autocast(dtype=torch.bfloat16)
+        return torch.amp.autocast("cpu", dtype=torch.bfloat16)
 
 
 class _OnnxInt8Dynamic:
     def __init__(self, model_dir: Path, num_threads: int):
+        import json as _json
         import onnxruntime as ort
 
+        cfg = _json.loads((model_dir / "config.json").read_text())
+        if cfg.get("model_type") in {"deberta-v2", "deberta"}:
+            raise RuntimeError(
+                "onnx_int8_dynamic unsupported on DeBERTa-v2 — "
+                "onnxruntime symbolic shape inference rejects disentangled attention"
+            )
         self.tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
         int8_path = _ensure_onnx_int8_artifact(model_dir)
 
